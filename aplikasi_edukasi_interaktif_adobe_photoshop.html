@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PsEdu - Belajar Adobe Photoshop Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ps: {
+                            bg: '#1e1e1e',
+                            panel: '#252526',
+                            header: '#323233',
+                            border: '#3e3e42',
+                            hover: '#2a2d2e',
+                            active: '#37373d',
+                            blue: '#31a8ff',
+                            darkblue: '#001e36',
+                            text: '#cccccc',
+                            muted: '#858585'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar ala Photoshop */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3e3e42;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555558;
+        }
+        
+        /* Pola Transparansi Checkerboard Photoshop */
+        .ps-checkerboard {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(45deg, #e0e0e0 25%, transparent 25%), 
+                linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #e0e0e0 75%), 
+                linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Animasi Tab */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Kursor Kustom Kanvas */
+        .cursor-brush { cursor: crosshair; }
+        .cursor-move { cursor: move; }
+        .cursor-text { cursor: text; }
+        .cursor-zoom { cursor: zoom-in; }
+        .cursor-eyedropper { cursor: copy; }
+
+        /* Range Slider ala Photoshop */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #31a8ff;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #3e3e42;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-ps-bg text-ps-text font-sans antialiased selection:bg-ps-blue selection:text-ps-darkblue min-h-screen flex flex-col">
+
+    <!-- Top Application Bar (Adobe Ps Style) -->
+    <header class="bg-ps-header border-b border-ps-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 shadow-md">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-ps-darkblue border-2 border-ps-blue flex items-center justify-center shadow-inner select-none">
+                <span class="text-ps-blue font-bold text-lg tracking-tighter">Ps</span>
+            </div>
+            <div>
+                <h1 class="text-white font-semibold text-base leading-tight flex items-center gap-2">
+                    PsEdu Studio
+                    <span class="text-[10px] uppercase tracking-wider bg-ps-blue/20 text-ps-blue border border-ps-blue/40 px-1.5 py-0.5 rounded font-mono">Edukasi</span>
+                </h1>
+                <p class="text-xs text-ps-muted hidden sm:block">Panduan & Simulator Interaktif Adobe Photoshop</p>
+            </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="flex items-center bg-ps-bg p-1 rounded-lg border border-ps-border overflow-x-auto max-w-full">
+            <button onclick="switchTab('simulator')" id="nav-simulator" class="nav-btn active flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-ps-active text-white shadow-sm whitespace-nowrap">
+                <i data-lucide="layout" class="w-4 h-4 text-ps-blue"></i>
+                <span>Simulator Workspace</span>
+            </button>
+            <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-ps-muted hover:text-white transition-all whitespace-nowrap">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Materi Belajar</span>
+            </button>
+            <button onclick="switchTab('shortcut')" id="nav-shortcut" class="nav-btn flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-ps-muted hover:text-white transition-all whitespace-nowrap">
+                <i data-lucide="keyboard" class="w-4 h-4"></i>
+                <span>Kamus Shortcut</span>
+            </button>
+            <button onclick="switchTab('kuis')" id="nav-kuis" class="nav-btn flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-ps-muted hover:text-white transition-all whitespace-nowrap">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                <span>Kuis & Sertifikat</span>
+            </button>
+        </nav>
+
+        <!-- Quick OS Toggle -->
+        <div class="hidden lg:flex items-center gap-2 text-xs bg-ps-bg px-2.5 py-1.5 rounded-lg border border-ps-border">
+            <span class="text-ps-muted">Sistem:</span>
+            <button onclick="toggleOS()" id="global-os-btn" class="font-mono text-ps-blue font-semibold hover:underline flex items-center gap-1">
+                <span id="os-label">Windows (Ctrl)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col">
+
+        <!-- =========================================================
+             TAB 1: SIMULATOR WORKSPACE INTERAKTIF
+             ========================================================= -->
+        <section id="tab-simulator" class="tab-content active flex-1 flex flex-col">
+            <!-- Contextual Options Bar (Top Bar bawah header) -->
+            <div class="bg-ps-panel border-b border-ps-border px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="flex items-center gap-1.5 text-white font-medium bg-ps-bg px-2.5 py-1 rounded border border-ps-border">
+                        <span id="opt-tool-icon" class="text-ps-blue"></span>
+                        <span id="opt-tool-name">Move Tool (V)</span>
+                    </div>
+                    
+                    <!-- Dynamic Tool Controls -->
+                    <div id="dynamic-tool-options" class="flex items-center gap-4 flex-wrap">
+                        <!-- Diisi via JS sesuai tool aktif -->
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="resetCanvas()" class="px-2.5 py-1 rounded bg-ps-bg hover:bg-ps-hover border border-ps-border text-ps-text flex items-center gap-1.5 transition" title="Reset kanvas ke kondisi awal">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-ps-blue"></i>
+                        <span>Reset Kanvas</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workspace Grid: Left Toolbar | Center Canvas | Right Panels -->
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-115px)]">
+                
+                <!-- LEFT: Photoshop Toolbar -->
+                <div class="lg:col-span-1 bg-ps-panel border-b lg:border-b-0 lg:border-r border-ps-border p-2 flex lg:flex-col items-center justify-between lg:justify-start gap-1.5 overflow-x-auto">
+                    <div id="toolbar-buttons" class="flex lg:flex-col gap-1.5">
+                        <!-- Tools rendered via JS -->
+                    </div>
+
+                    <div class="hidden lg:block w-6 h-[1px] bg-ps-border my-2"></div>
+
+                    <!-- Foreground / Background Color Swatch -->
+                    <div class="flex lg:flex-col items-center gap-2 ml-auto lg:ml-0 lg:mt-2">
+                        <div class="relative w-9 h-9" title="Klik untuk ganti warna kuas/teks">
+                            <input type="color" id="bg-color-picker" value="#ffffff" class="w-6 h-6 rounded border border-ps-border absolute bottom-0 right-0 cursor-pointer bg-transparent">
+                            <input type="color" id="fg-color-picker" value="#31a8ff" onchange="updateBrushColor(this.value)" class="w-6 h-6 rounded border-2 border-white absolute top-0 left-0 cursor-pointer shadow-md bg-transparent">
+                        </div>
+                        <span class="text-[10px] text-ps-muted font-mono hidden lg:block">Warna</span>
+                    </div>
+                </div>
+
+                <!-- CENTER: Interactive Canvas Viewport -->
+                <div class="lg:col-span-8 bg-[#161616] flex flex-col relative overflow-hidden">
+                    <!-- Document Tab Header -->
+                    <div class="bg-ps-panel border-b border-ps-border px-3 py-1.5 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2 bg-ps-bg px-3 py-1 rounded-t border-t border-x border-ps-border text-white">
+                            <span class="w-2 h-2 rounded-full bg-ps-blue"></span>
+                            <span class="font-mono">Poster_Eksplorasi.psd @ <span id="zoom-level-display">100%</span> (RGB/8#)</span>
+                        </div>
+                        <div class="text-ps-muted hidden sm:block">
+                            Klik & seret pada kanvas untuk mencoba tool aktif
+                        </div>
+                    </div>
+
+                    <!-- Canvas Wrapper -->
+                    <div id="canvas-viewport" class="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto relative">
+                        <div id="canvas-container" class="relative shadow-2xl border border-ps-border transition-transform duration-150 origin-center ps-checkerboard" style="width: 600px; height: 400px; max-width: 100%;">
+                            <!-- Layer 1: Background Gradient / Landscape Scene -->
+                            <canvas id="layer-bg" width="600" height="400" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                            
+                            <!-- Layer 2: Objek Utama (Bisa digeser dengan Move Tool) -->
+                            <canvas id="layer-obj" width="600" height="400" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                            
+                            <!-- Layer 3: Goresan Brush / Gambar Bebas -->
+                            <canvas id="layer-paint" width="600" height="400" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                            
+                            <!-- Layer 4: Teks Judul -->
+                            <canvas id="layer-text" width="600" height="400" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+                            <!-- Overlay Interaksi (Selection Box / Crop Box / Mouse Events) -->
+                            <canvas id="interaction-overlay" width="600" height="400" class="absolute inset-0 w-full h-full z-10 cursor-move"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Status Bar Bawah Kanvas -->
+                    <div class="bg-ps-panel border-t border-ps-border px-3 py-1 flex items-center justify-between text-[11px] text-ps-muted font-mono">
+                        <div id="canvas-coords">X: 0 px | Y: 0 px</div>
+                        <div>Dokumen: 600 x 400 px (72 ppi)</div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Tool Guide + Layers & Properties Panel -->
+                <div class="lg:col-span-3 bg-ps-panel border-t lg:border-t-0 lg:border-l border-ps-border flex flex-col divide-y divide-ps-border">
+                    
+                    <!-- Panel 1: Panduan Tool Aktif (Edukasi Real-time) -->
+                    <div class="p-3.5 bg-ps-darkblue/30">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] uppercase tracking-wider font-semibold text-ps-blue flex items-center gap-1.5">
+                                <i data-lucide="info" class="w-3.5 h-3.5"></i> Panduan Tool Aktif
+                            </span>
+                            <span id="guide-shortcut" class="text-xs font-mono bg-ps-bg px-2 py-0.5 rounded border border-ps-border text-white">V</span>
+                        </div>
+                        <h3 id="guide-title" class="text-white font-semibold text-sm mb-1">Move Tool</h3>
+                        <p id="guide-desc" class="text-xs text-ps-text leading-relaxed mb-2">
+                            Digunakan untuk memindahkan objek, layer, atau seleksi di dalam kanvas.
+                        </p>
+                        <div class="bg-ps-bg/80 border border-ps-border rounded p-2 text-[11px] text-ps-blue flex items-start gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+                            <span id="guide-try">Coba sekarang: Klik dan seret objek planet di tengah kanvas untuk memindahkannya!</span>
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: Properties & Adjustments -->
+                    <div class="p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-white">Properties Layer</span>
+                            <span id="selected-layer-badge" class="text-[11px] text-ps-blue font-mono">Objek Utama</span>
+                        </div>
+                        
+                        <div class="space-y-3 text-xs">
+                            <!-- Blend Mode -->
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-ps-muted">Blend Mode:</label>
+                                <select id="layer-blend-mode" onchange="changeLayerBlendMode(this.value)" class="bg-ps-bg border border-ps-border rounded px-2 py-1 text-white text-xs focus:outline-none focus:border-ps-blue w-36">
+                                    <option value="source-over">Normal</option>
+                                    <option value="multiply">Multiply (Gelap)</option>
+                                    <option value="screen">Screen (Terang)</option>
+                                    <option value="overlay">Overlay (Kontras)</option>
+                                    <option value="difference">Difference</option>
+                                </select>
+                            </div>
+
+                            <!-- Opacity Slider -->
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label class="text-ps-muted">Opacity (Transparansi):</label>
+                                    <span id="opacity-val" class="font-mono text-white">100%</span>
+                                </div>
+                                <input type="range" id="layer-opacity" min="0" max="100" value="100" oninput="changeLayerOpacity(this.value)" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Layers Stack -->
+                    <div class="p-3.5 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-white flex items-center gap-1.5">
+                                <i data-lucide="layers" class="w-3.5 h-3.5 text-ps-blue"></i> Layers
+                            </span>
+                            <span class="text-[10px] text-ps-muted">Klik mata untuk sembunyikan</span>
+                        </div>
+
+                        <div id="layers-list" class="space-y-1.5 flex-1 overflow-y-auto">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: MATERI & MODUL BELAJAR
+             ========================================================= -->
+        <section id="tab-materi" class="tab-content max-w-6xl w-full mx-auto px-4 py-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Kurikulum Dasar Adobe Photoshop</h2>
+                <p class="text-sm text-ps-muted">Pelajari konsep fundamental desain grafis dan manipulasi foto secara terstruktur dari nol hingga mahir.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Sidebar Daftar Modul -->
+                <div class="lg:col-span-4 space-y-2" id="module-sidebar">
+                    <!-- Diisi via JS -->
+                </div>
+
+                <!-- Konten Detail Modul -->
+                <div class="lg:col-span-8 bg-ps-panel border border-ps-border rounded-xl p-6 shadow-lg" id="module-detail-card">
+                    <!-- Diisi via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: KAMUS SHORTCUT (CHEAT SHEET)
+             ========================================================= -->
+        <section id="tab-shortcut" class="tab-content max-w-6xl w-full mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-1">Kamus Pintasan Keyboard (Shortcuts)</h2>
+                    <p class="text-sm text-ps-muted">Tingkatkan kecepatan kerja desain Anda hingga 3x lipat dengan menghafal shortcut penting.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-ps-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="shortcut-search" oninput="filterShortcuts()" placeholder="Cari fungsi atau tombol..." class="bg-ps-panel border border-ps-border rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-ps-muted focus:outline-none focus:border-ps-blue w-64">
+                    </div>
+
+                    <!-- OS Switcher -->
+                    <div class="bg-ps-panel border border-ps-border rounded-lg p-1 flex text-xs font-medium">
+                        <button onclick="setOS('win')" id="sc-btn-win" class="px-3 py-1.5 rounded bg-ps-blue text-ps-darkblue font-semibold transition">Windows</button>
+                        <button onclick="setOS('mac')" id="sc-btn-mac" class="px-3 py-1.5 rounded text-ps-muted hover:text-white transition">macOS</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex flex-wrap gap-2 mb-6" id="shortcut-categories">
+                <button onclick="setShortcutCategory('Semua')" class="sc-cat-btn active px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-blue text-ps-darkblue">Semua</button>
+                <button onclick="setShortcutCategory('Tools')" class="sc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-panel border border-ps-border text-ps-text hover:border-ps-blue">Tools Utama</button>
+                <button onclick="setShortcutCategory('Layer')" class="sc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-panel border border-ps-border text-ps-text hover:border-ps-blue">Manajemen Layer</button>
+                <button onclick="setShortcutCategory('Selection')" class="sc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-panel border border-ps-border text-ps-text hover:border-ps-blue">Seleksi & Transform</button>
+                <button onclick="setShortcutCategory('File & View')" class="sc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-panel border border-ps-border text-ps-text hover:border-ps-blue">File & Tampilan</button>
+            </div>
+
+            <!-- Shortcuts Grid -->
+            <div id="shortcuts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Diisi via JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: KUIS INTERAKTIF & SERTIFIKAT
+             ========================================================= -->
+        <section id="tab-kuis" class="tab-content max-w-4xl w-full mx-auto px-4 py-8">
+            <div class="bg-ps-panel border border-ps-border rounded-xl p-6 sm:p-8 shadow-xl">
+                <!-- Quiz Header -->
+                <div id="quiz-header" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-ps-border mb-6">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-ps-blue bg-ps-blue/10 px-2.5 py-1 rounded border border-ps-blue/30">Uji Kompetensi Dasar</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white mt-2">Kuis Pemahaman Adobe Photoshop</h2>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <div class="text-xs text-ps-muted">Progres Soal</div>
+                        <div id="quiz-progress-text" class="text-lg font-mono font-bold text-white">1 / 10</div>
+                    </div>
+                </div>
+
+                <!-- Quiz Body (Question View) -->
+                <div id="quiz-body">
+                    <!-- Progress Bar -->
+                    <div class="w-full h-2 bg-ps-bg rounded-full overflow-hidden mb-6">
+                        <div id="quiz-progress-bar" class="h-full bg-ps-blue transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <h3 id="quiz-question" class="text-lg font-medium text-white mb-5 leading-relaxed">
+                        Memuat pertanyaan...
+                    </h3>
+
+                    <div id="quiz-options" class="space-y-3 mb-6">
+                        <!-- Options rendered via JS -->
+                    </div>
+
+                    <!-- Explanation Box (Muncul setelah menjawab) -->
+                    <div id="quiz-explanation" class="hidden rounded-lg p-4 mb-6 border text-sm">
+                        <div class="font-semibold mb-1 flex items-center gap-2" id="explanation-title"></div>
+                        <p id="explanation-text" class="text-ps-text leading-relaxed"></p>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuestion()" disabled class="px-5 py-2.5 rounded-lg bg-ps-blue text-ps-darkblue font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 transition flex items-center gap-2">
+                            <span>Soal Berikutnya</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Result & Certificate View -->
+                <div id="quiz-result" class="hidden text-center py-4">
+                    <div id="result-badge-icon" class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center"></div>
+                    <h3 id="result-title" class="text-2xl font-bold text-white mb-2">Hasil Kuis Anda</h3>
+                    <p id="result-subtitle" class="text-ps-muted text-sm mb-6 max-w-md mx-auto"></p>
+
+                    <div class="inline-flex items-center gap-6 bg-ps-bg border border-ps-border rounded-xl px-6 py-4 mb-8">
+                        <div>
+                            <div class="text-xs text-ps-muted">Skor Akhir</div>
+                            <div id="final-score" class="text-3xl font-bold font-mono text-ps-blue">0</div>
+                        </div>
+                        <div class="w-[1px] h-10 bg-ps-border"></div>
+                        <div>
+                            <div class="text-xs text-ps-muted">Jawaban Benar</div>
+                            <div id="final-correct" class="text-3xl font-bold font-mono text-white">0/10</div>
+                        </div>
+                    </div>
+
+                    <!-- Virtual Certificate Section (Jika Skor >= 80) -->
+                    <div id="certificate-section" class="hidden mb-8">
+                        <div class="max-w-lg mx-auto mb-4 flex flex-col sm:flex-row gap-2 justify-center">
+                            <input type="text" id="cert-name-input" oninput="updateCertificateName(this.value)" placeholder="Ketik nama lengkap Anda untuk sertifikat..." class="bg-ps-bg border border-ps-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-ps-blue flex-1">
+                        </div>
+
+                        <!-- Desain Sertifikat Virtual -->
+                        <div id="certificate-card" class="max-w-2xl mx-auto bg-gradient-to-br from-[#001e36] via-[#12263a] to-[#0a1929] border-2 border-ps-blue rounded-xl p-6 sm:p-8 text-center relative overflow-hidden shadow-2xl">
+                            <div class="absolute -top-12 -right-12 w-40 h-40 bg-ps-blue/10 rounded-full blur-2xl"></div>
+                            <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-ps-blue/10 rounded-full blur-2xl"></div>
+                            
+                            <div class="w-12 h-12 rounded-lg bg-ps-darkblue border-2 border-ps-blue flex items-center justify-center mx-auto mb-3">
+                                <span class="text-ps-blue font-bold text-xl">Ps</span>
+                            </div>
+                            <div class="text-xs uppercase tracking-[0.25em] text-ps-blue font-semibold mb-1">Sertifikat Kelulusan</div>
+                            <h4 class="text-xl sm:text-2xl font-bold text-white mb-4">Dasar-Dasar Adobe Photoshop</h4>
+                            <p class="text-xs text-ps-muted mb-2">Diberikan dengan bangga kepada:</p>
+                            <div id="cert-display-name" class="text-2xl sm:text-3xl font-bold text-white border-b border-ps-blue/40 inline-block px-8 pb-1 mb-4 font-serif italic">
+                                Desainer Kreatif
+                            </div>
+                            <p class="text-xs text-ps-text max-w-md mx-auto mb-6">
+                                Telah menyelesaikan modul pembelajaran interaktif dan lulus evaluasi kompetensi dasar Adobe Photoshop dengan predikat Sangat Memuaskan.
+                            </p>
+                            <div class="flex justify-between items-end text-[11px] text-ps-muted border-t border-ps-border/60 pt-4">
+                                <div class="text-left">
+                                    <div class="text-white font-semibold">PsEdu Academy</div>
+                                    <div id="cert-date"></div>
+                                </div>
+                                <div class="text-right font-mono text-ps-blue">
+                                    SKOR: <span id="cert-score-badge">100</span>/100
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-lg bg-ps-bg hover:bg-ps-hover border border-ps-border text-white font-medium text-sm transition inline-flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-ps-blue"></i>
+                        <span>Ulangi Kuis</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         JAVASCRIPT APPLICATION LOGIC
+         ========================================================= -->
+    <script>
+        // --- 1. DATA & STATE GLOBAL ---
+        let currentOS = 'win'; // 'win' atau 'mac'
+
+        // Data Tools untuk Simulator Workspace
+        const psTools = [
+            {
+                id: 'move',
+                name: 'Move Tool',
+                shortcut: 'V',
+                icon: 'mouse-pointer-2',
+                desc: 'Memindahkan layer, objek, atau area seleksi di dalam kanvas dokumen.',
+                tryHint: 'Klik dan seret objek Planet di tengah kanvas untuk memindahkannya!',
+                cursor: 'cursor-move'
+            },
+            {
+                id: 'marquee',
+                name: 'Rectangular Marquee',
+                shortcut: 'M',
+                icon: 'box-select',
+                desc: 'Membuat seleksi berbentuk persegi panjang atau kotak untuk mengisolasi area edit.',
+                tryHint: 'Klik dan seret di kanvas untuk membuat garis seleksi putus-putus (marching ants).',
+                cursor: 'cursor-brush'
+            },
+            {
+                id: 'lasso',
+                name: 'Lasso Tool',
+                shortcut: 'L',
+                icon: 'lasso',
+                desc: 'Membuat seleksi bebas mengikuti gerakan kursor tangan Anda.',
+                tryHint: 'Tahan klik kiri lalu gambar bentuk lingkaran bebas di kanvas untuk menyeleksi.',
+                cursor: 'cursor-brush'
+            },
+            {
+                id: 'brush',
+                name: 'Brush Tool',
+                shortcut: 'B',
+                icon: 'brush',
+                desc: 'Melukis goresan kuas dengan warna Foreground pada layer yang sedang aktif.',
+                tryHint: 'Atur ukuran kuas di bar atas, lalu coretkan kuas pada kanvas!',
+                cursor: 'cursor-brush'
+            },
+            {
+                id: 'eraser',
+                name: 'Eraser Tool',
+                shortcut: 'E',
+                icon: 'eraser',
+                desc: 'Menghapus piksel atau goresan gambar pada layer sehingga menjadi transparan.',
+                tryHint: 'Gosokkan pada goresan kuas yang sudah Anda buat untuk menghapusnya.',
+                cursor: 'cursor-brush'
+            },
+            {
+                id: 'text',
+                name: 'Horizontal Type Tool',
+                shortcut: 'T',
+                icon: 'type',
+                desc: 'Menambahkan layer teks tipografi yang dapat diedit ukuran dan warnanya.',
+                tryHint: 'Ketik teks di kotak bar atas lalu klik di area kanvas untuk menempatkan tulisan!',
+                cursor: 'cursor-text'
+            },
+            {
+                id: 'eyedropper',
+                name: 'Eyedropper Tool',
+                shortcut: 'I',
+                icon: 'pipette',
+                desc: 'Mengambil sampel warna dari titik mana pun di dalam kanvas menjadi warna Foreground.',
+                tryHint: 'Klik warna apa saja di kanvas untuk menyalinnya ke kotak warna di kiri bawah.',
+                cursor: 'cursor-eyedropper'
+            },
+            {
+                id: 'crop',
+                name: 'Crop Tool',
+                shortcut: 'C',
+                icon: 'crop',
+                desc: 'Memotong atau mengubah komposisi bingkai kanvas gambar.',
+                tryHint: 'Klik untuk melihat tampilan garis bantu Rule of Thirds pada kanvas.',
+                cursor: 'cursor-brush'
+            },
+            {
+                id: 'zoom',
+                name: 'Zoom Tool',
+                shortcut: 'Z',
+                icon: 'zoom-in',
+                desc: 'Memperbesar (Zoom In) atau memperkecil (Zoom Out) tampilan kanvas untuk detail presisi.',
+                tryHint: 'Klik pada kanvas untuk memperbesar tampilan (atau gunakan tombol +/- di bar atas).',
+                cursor: 'cursor-zoom'
+            }
+        ];
+
+        // State Simulator
+        let activeTool = 'move';
+        let brushColor = '#31a8ff';
+        let brushSize = 14;
+        let customTextValue = 'KREATIF 2026';
+        let zoomLevel = 1.0;
+
+        // State Layers
+        let layers = [
+            { id: 'layer-text', name: 'Teks Tipografi', visible: true, opacity: 100, blend: 'source-over', type: 'T' },
+            { id: 'layer-paint', name: 'Goresan Kuas (Paint)', visible: true, opacity: 100, blend: 'source-over', type: 'img' },
+            { id: 'layer-obj', name: 'Objek Planet', visible: true, opacity: 100, blend: 'source-over', type: 'obj' },
+            { id: 'layer-bg', name: 'Background Langit', visible: true, opacity: 100, blend: 'source-over', type: 'bg' }
+        ];
+        let selectedLayerId = 'layer-obj';
+
+        // Posisi Objek Planet & Teks
+        let planetPos = { x: 300, y: 200, radius: 75 };
+        let textPos = { x: 300, y: 345 };
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let lassoPoints = [];
+        let marqueeStart = null;
+        let marqueeRect = null;
+
+        // --- 2. INISIALISASI WORKSPACE SIMULATOR ---
+        function initSimulator() {
+            renderToolbar();
+            renderLayersPanel();
+            drawInitialCanvases();
+            selectTool('move');
+            setupCanvasEvents();
+        }
+
+        function renderToolbar() {
+            const container = document.getElementById('toolbar-buttons');
+            container.innerHTML = psTools.map(tool => `
+                <button onclick="selectTool('${tool.id}')" id="tool-btn-${tool.id}"
+                    class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center transition relative group ${activeTool === tool.id ? 'bg-ps-active text-ps-blue border border-ps-blue/50 shadow-inner' : 'text-ps-text hover:bg-ps-hover hover:text-white'}"
+                    title="${tool.name} (${tool.shortcut})">
+                    <i data-lucide="${tool.icon}" class="w-4 h-4"></i>
+                    <span class="hidden lg:block absolute right-1 bottom-0.5 text-[8px] font-mono opacity-60">${tool.shortcut}</span>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function selectTool(toolId) {
+            activeTool = toolId;
+            const tool = psTools.find(t => t.id === toolId);
+            if (!tool) return;
+
+            // Update UI Toolbar
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('bg-ps-active', 'text-ps-blue', 'border', 'border-ps-blue/50', 'shadow-inner');
+                btn.classList.add('text-ps-text');
+            });
+            const activeBtn = document.getElementById(`tool-btn-${toolId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-ps-active', 'text-ps-blue', 'border', 'border-ps-blue/50', 'shadow-inner');
+                activeBtn.classList.remove('text-ps-text');
+            }
+
+            // Update Kursor Kanvas
+            const overlay = document.getElementById('interaction-overlay');
+            overlay.className = `absolute inset-0 w-full h-full z-10 ${tool.cursor}`;
+
+            // Update Panel Panduan Kanan
+            document.getElementById('guide-title').textContent = tool.name;
+            document.getElementById('guide-shortcut').textContent = tool.shortcut;
+            document.getElementById('guide-desc').textContent = tool.desc;
+            document.getElementById('guide-try').textContent = tool.tryHint;
+
+            // Update Bar Opsi Atas
+            document.getElementById('opt-tool-name').textContent = `${tool.name} (${tool.shortcut})`;
+            renderDynamicToolOptions(toolId);
+
+            // Bersihkan overlay seleksi jika pindah ke tool lain selain marquee/lasso/crop
+            clearOverlay();
+            if (toolId === 'crop') {
+                drawCropGrid();
+            }
+        }
+
+        function renderDynamicToolOptions(toolId) {
+            const container = document.getElementById('dynamic-tool-options');
+            if (toolId === 'brush' || toolId === 'eraser') {
+                container.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-ps-muted">Ukuran Kuas:</span>
+                        <input type="range" min="4" max="50" value="${brushSize}" oninput="brushSize = this.value; document.getElementById('brush-size-lbl').textContent = this.value + 'px'" class="w-24">
+                        <span id="brush-size-lbl" class="font-mono text-white w-9">${brushSize}px</span>
+                    </div>
+                `;
+            } else if (toolId === 'text') {
+                container.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-ps-muted">Isi Teks:</span>
+                        <input type="text" value="${customTextValue}" oninput="customTextValue = this.value; redrawTextLayer()" class="bg-ps-bg border border-ps-border rounded px-2 py-0.5 text-white text-xs focus:outline-none focus:border-ps-blue w-40">
+                    </div>
+                `;
+            } else if (toolId === 'zoom') {
+                container.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="adjustZoom(-0.15)" class="px-2 py-0.5 bg-ps-bg border border-ps-border rounded hover:border-ps-blue text-white">-</button>
+                        <span class="font-mono text-white px-1">${Math.round(zoomLevel * 100)}%</span>
+                        <button onclick="adjustZoom(0.15)" class="px-2 py-0.5 bg-ps-bg border border-ps-border rounded hover:border-ps-blue text-white">+</button>
+                        <button onclick="resetZoom()" class="px-2 py-0.5 bg-ps-bg border border-ps-border rounded hover:border-ps-blue text-ps-muted hover:text-white ml-1">100%</button>
+                    </div>
+                `;
+            } else if (toolId === 'move') {
+                container.innerHTML = `
+                    <span class="text-ps-muted">Auto-Select: <strong class="text-white">Aktif</strong> (Seret Planet atau Teks)</span>
+                `;
+            } else {
+                container.innerHTML = `<span class="text-ps-muted">Mode: <strong class="text-white">Standar</strong></span>`;
+            }
+        }
+
+        // Menggambar Konten Awal Pada Masing-Masing Layer
+        function drawInitialCanvases() {
+            // 1. Background Langit Malam / Luar Angkasa
+            const bgCanvas = document.getElementById('layer-bg');
+            const bgCtx = bgCanvas.getContext('2d');
+            const grad = bgCtx.createLinearGradient(0, 0, 600, 400);
+            grad.addColorStop(0, '#090d16');
+            grad.addColorStop(0.5, '#132440');
+            grad.addColorStop(1, '#1e3a5f');
+            bgCtx.fillStyle = grad;
+            bgCtx.fillRect(0, 0, 600, 400);
+
+            // Bintang-bintang kecil
+            bgCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            const stars = [[60,50,2],[140,90,1.5],[480,60,2.5],[520,140,1.5],[90,310,2],[510,330,2],[220,45,1.5],[410,110,1.5]];
+            stars.forEach(([x, y, r]) => {
+                bgCtx.beginPath();
+                bgCtx.arc(x, y, r, 0, Math.PI * 2);
+                bgCtx.fill();
+            });
+
+            // 2. Objek Utama (Planet)
+            redrawPlanetLayer();
+
+            // 3. Layer Paint (Kosong di awal, atau sedikit aksen cahaya)
+            const paintCanvas = document.getElementById('layer-paint');
+            const paintCtx = paintCanvas.getContext('2d');
+            paintCtx.clearRect(0, 0, 600, 400);
+
+            // 4. Layer Teks
+            redrawTextLayer();
+        }
+
+        function redrawPlanetLayer() {
+            const canvas = document.getElementById('layer-obj');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 600, 400);
+
+            const { x, y, radius } = planetPos;
+
+            // Glow di belakang planet
+            const glow = ctx.createRadialGradient(x, y, radius * 0.8, x, y, radius * 1.45);
+            glow.addColorStop(0, 'rgba(49, 168, 255, 0.35)');
+            glow.addColorStop(1, 'rgba(49, 168, 255, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 1.45, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Badan Planet
+            const planetGrad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+            planetGrad.addColorStop(0, '#31a8ff');
+            planetGrad.addColorStop(0.6, '#0066cc');
+            planetGrad.addColorStop(1, '#001e36');
+            ctx.fillStyle = planetGrad;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cincin Planet
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.28);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, radius * 1.65, radius * 0.32, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function redrawTextLayer() {
+            const canvas = document.getElementById('layer-text');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 600, 400);
+
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(0,0,0,0.6)';
+            ctx.shadowBlur = 8;
+            ctx.fillText(customTextValue, textPos.x, textPos.y);
+            ctx.shadowBlur = 0;
+        }
+
+        // Event Interaksi Kanvas (Mouse & Touch)
+        function setupCanvasEvents() {
+            const overlay = document.getElementById('interaction-overlay');
+
+            const getCoords = (e) => {
+                const rect = overlay.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const scaleX = overlay.width / rect.width;
+                const scaleY = overlay.height / rect.height;
+                return {
+                    x: Math.round((clientX - rect.left) * scaleX),
+                    y: Math.round((clientY - rect.top) * scaleY)
+                };
+            };
+
+            const handleStart = (e) => {
+                if (e.cancelable) e.preventDefault();
+                const { x, y } = getCoords(e);
+                isDragging = true;
+
+                if (activeTool === 'move') {
+                    // Cek apakah klik dekat teks atau planet
+                    if (Math.abs(x - textPos.x) < 120 && Math.abs(y - textPos.y) < 25) {
+                        selectLayer('layer-text');
+                        dragOffset = { x: x - textPos.x, y: y - textPos.y };
+                    } else {
+                        selectLayer('layer-obj');
+                        dragOffset = { x: x - planetPos.x, y: y - planetPos.y };
+                    }
+                } else if (activeTool === 'brush' || activeTool === 'eraser') {
+                    selectLayer('layer-paint');
+                    drawPaintStroke(x, y, true);
+                } else if (activeTool === 'marquee') {
+                    marqueeStart = { x, y };
+                } else if (activeTool === 'lasso') {
+                    lassoPoints = [{ x, y }];
+                } else if (activeTool === 'text') {
+                    selectLayer('layer-text');
+                    textPos = { x, y };
+                    redrawTextLayer();
+                    showToast('Posisi teks dipindahkan!');
+                } else if (activeTool === 'eyedropper') {
+                    pickColorFromCanvas(x, y);
+                } else if (activeTool === 'zoom') {
+                    adjustZoom(0.15);
+                }
+            };
+
+            const handleMove = (e) => {
+                const { x, y } = getCoords(e);
+                document.getElementById('canvas-coords').textContent = `X: ${x} px | Y: ${y} px`;
+
+                if (!isDragging) return;
+                if (e.cancelable) e.preventDefault();
+
+                if (activeTool === 'move') {
+                    if (selectedLayerId === 'layer-text') {
+                        textPos.x = x - dragOffset.x;
+                        textPos.y = y - dragOffset.y;
+                        redrawTextLayer();
+                    } else {
+                        planetPos.x = x - dragOffset.x;
+                        planetPos.y = y - dragOffset.y;
+                        redrawPlanetLayer();
+                    }
+                } else if (activeTool === 'brush' || activeTool === 'eraser') {
+                    drawPaintStroke(x, y, false);
+                } else if (activeTool === 'marquee' && marqueeStart) {
+                    drawMarqueeSelection(marqueeStart.x, marqueeStart.y, x - marqueeStart.x, y - marqueeStart.y);
+                } else if (activeTool === 'lasso') {
+                    lassoPoints.push({ x, y });
+                    drawLassoSelection();
+                }
+            };
+
+            const handleEnd = () => {
+                isDragging = false;
+            };
+
+            overlay.addEventListener('mousedown', handleStart);
+            overlay.addEventListener('mousemove', handleMove);
+            window.addEventListener('mouseup', handleEnd);
+
+            overlay.addEventListener('touchstart', handleStart, { passive: false });
+            overlay.addEventListener('touchmove', handleMove, { passive: false });
+            window.addEventListener('touchend', handleEnd);
+        }
+
+        function drawPaintStroke(x, y, isNew) {
+            const canvas = document.getElementById('layer-paint');
+            const ctx = canvas.getContext('2d');
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = brushSize;
+
+            if (activeTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = brushColor;
+            }
+
+            if (isNew) {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+        }
+
+        function clearOverlay() {
+            const overlay = document.getElementById('interaction-overlay');
+            const ctx = overlay.getContext('2d');
+            ctx.clearRect(0, 0, 600, 400);
+        }
+
+        function drawMarqueeSelection(x, y, w, h) {
+            clearOverlay();
+            const ctx = document.getElementById('interaction-overlay').getContext('2d');
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(x, y, w, h);
+            ctx.strokeStyle = '#000000';
+            ctx.lineDashOffset = 5;
+            ctx.strokeRect(x, y, w, h);
+            ctx.setLineDash([]);
+        }
+
+        function drawLassoSelection() {
+            if (lassoPoints.length < 2) return;
+            clearOverlay();
+            const ctx = document.getElementById('interaction-overlay').getContext('2d');
+            ctx.strokeStyle = '#31a8ff';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(lassoPoints[0].x, lassoPoints[0].y);
+            for (let i = 1; i < lassoPoints.length; i++) {
+                ctx.lineTo(lassoPoints[i].x, lassoPoints[i].y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawCropGrid() {
+            clearOverlay();
+            const ctx = document.getElementById('interaction-overlay').getContext('2d');
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 1;
+            // Rule of thirds lines
+            ctx.beginPath();
+            ctx.moveTo(200, 0); ctx.lineTo(200, 400);
+            ctx.moveTo(400, 0); ctx.lineTo(400, 400);
+            ctx.moveTo(0, 133); ctx.lineTo(600, 133);
+            ctx.moveTo(0, 266); ctx.lineTo(600, 266);
+            ctx.stroke();
+            ctx.strokeStyle = '#31a8ff';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(2, 2, 596, 396);
+        }
+
+        function pickColorFromCanvas(x, y) {
+            // Gabungkan sementara untuk membaca warna piksel
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 400;
+            const tCtx = tempCanvas.getContext('2d');
+
+            ['layer-bg', 'layer-obj', 'layer-paint', 'layer-text'].forEach(id => {
+                const l = layers.find(item => item.id === id);
+                if (l && l.visible) {
+                    tCtx.drawImage(document.getElementById(id), 0, 0);
+                }
+            });
+
+            const pixel = tCtx.getImageData(x, y, 1, 1).data;
+            const hex = "#" + [pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+            updateBrushColor(hex);
+            document.getElementById('fg-color-picker').value = hex;
+            showToast(`Warna diambil: ${hex.toUpperCase()}`);
+        }
+
+        function updateBrushColor(hex) {
+            brushColor = hex;
+        }
+
+        function adjustZoom(delta) {
+            zoomLevel = Math.min(1.6, Math.max(0.6, zoomLevel + delta));
+            document.getElementById('canvas-container').style.transform = `scale(${zoomLevel})`;
+            document.getElementById('zoom-level-display').textContent = `${Math.round(zoomLevel * 100)}%`;
+            if (activeTool === 'zoom') renderDynamicToolOptions('zoom');
+        }
+
+        function resetZoom() {
+            zoomLevel = 1.0;
+            adjustZoom(0);
+        }
+
+        function resetCanvas() {
+            planetPos = { x: 300, y: 200, radius: 75 };
+            textPos = { x: 300, y: 345 };
+            customTextValue = 'KREATIF 2026';
+            layers.forEach(l => {
+                l.visible = true;
+                l.opacity = 100;
+                l.blend = 'source-over';
+                const el = document.getElementById(l.id);
+                el.style.display = 'block';
+                el.style.opacity = 1;
+                el.style.mixBlendMode = 'normal';
+            });
+            resetZoom();
+            clearOverlay();
+            drawInitialCanvases();
+            renderLayersPanel();
+            selectLayer('layer-obj');
+            showToast('Kanvas & Layer dikembalikan ke awal!');
+        }
+
+        // --- MANAJEMEN PANEL LAYERS ---
+        function renderLayersPanel() {
+            const list = document.getElementById('layers-list');
+            list.innerHTML = layers.map(layer => {
+                const isSelected = layer.id === selectedLayerId;
+                return `
+                    <div onclick="selectLayer('${layer.id}')" class="flex items-center justify-between p-2 rounded-lg border cursor-pointer transition ${isSelected ? 'bg-ps-active border-ps-blue/60 text-white' : 'bg-ps-bg border-ps-border text-ps-text hover:bg-ps-hover'}">
+                        <div class="flex items-center gap-2.5 overflow-hidden">
+                            <button onclick="event.stopPropagation(); toggleLayerVisibility('${layer.id}')" class="text-ps-muted hover:text-white p-0.5" title="Tampilkan/Sembunyikan Layer">
+                                <i data-lucide="${layer.visible ? 'eye' : 'eye-off'}" class="w-4 h-4 ${layer.visible ? 'text-ps-blue' : 'opacity-40'}"></i>
+                            </button>
+                            <div class="w-6 h-6 rounded bg-ps-panel border border-ps-border flex items-center justify-center text-[10px] font-mono text-ps-blue shrink-0">
+                                ${layer.type === 'T' ? 'T' : layer.type === 'obj' ? '★' : layer.type === 'img' ? '✎' : 'BG'}
+                            </div>
+                            <span class="text-xs font-medium truncate ${!layer.visible ? 'line-through opacity-50' : ''}">${layer.name}</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-ps-muted">${layer.opacity}%</span>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectLayer(layerId) {
+            selectedLayerId = layerId;
+            const layer = layers.find(l => l.id === layerId);
+            if (!layer) return;
+
+            document.getElementById('selected-layer-badge').textContent = layer.name;
+            document.getElementById('layer-opacity').value = layer.opacity;
+            document.getElementById('opacity-val').textContent = `${layer.opacity}%`;
+            document.getElementById('layer-blend-mode').value = layer.blend;
+            renderLayersPanel();
+        }
+
+        function toggleLayerVisibility(layerId) {
+            const layer = layers.find(l => l.id === layerId);
+            if (!layer) return;
+            layer.visible = !layer.visible;
+            document.getElementById(layerId).style.display = layer.visible ? 'block' : 'none';
+            renderLayersPanel();
+        }
+
+        function changeLayerOpacity(val) {
+            const layer = layers.find(l => l.id === selectedLayerId);
+            if (!layer) return;
+            layer.opacity = val;
+            document.getElementById('opacity-val').textContent = `${val}%`;
+            document.getElementById(selectedLayerId).style.opacity = val / 100;
+            renderLayersPanel();
+        }
+
+        function changeLayerBlendMode(mode) {
+            const layer = layers.find(l => l.id === selectedLayerId);
+            if (!layer) return;
+            layer.blend = mode;
+            const cssMode = mode === 'source-over' ? 'normal' : mode;
+            document.getElementById(selectedLayerId).style.mixBlendMode = cssMode;
+        }
+
+        // --- 3. DATA & LOGIC MATERI BELAJAR ---
+        const learningModules = [
+            {
+                id: 1,
+                level: 'Pemula',
+                duration: '5 Menit',
+                title: '1. Pengenalan Antarmuka & Dokumen Baru',
+                summary: 'Memahami anatomi ruang kerja Photoshop, perbedaan mode warna RGB vs CMYK, serta standar resolusi (PPI).',
+                sections: [
+                    {
+                        heading: 'Anatomi Workspace Photoshop',
+                        body: 'Antarmuka Photoshop terbagi menjadi 4 bagian utama: <strong>Toolbar</strong> di sisi kiri (berisi alat edit), <strong>Options Bar</strong> di atas (pengaturan detail tool yang aktif), <strong>Canvas</strong> di tengah (area kerja gambar), dan <strong>Panels</strong> di kanan (Layers, Properties, Adjustments).'
+                    },
+                    {
+                        heading: 'Mode Warna: RGB vs CMYK',
+                        body: 'Gunakan <strong>RGB (Red, Green, Blue)</strong> dengan resolusi <strong>72 PPI</strong> untuk desain digital seperti konten media sosial, website, dan UI. Gunakan <strong>CMYK (Cyan, Magenta, Yellow, Key/Black)</strong> dengan resolusi <strong>300 PPI</strong> untuk kebutuhan cetak (poster, brosur, banner).'
+                    }
+                ],
+                proTip: 'Tekan tombol TAB pada keyboard untuk menyembunyikan semua panel sementara agar Anda bisa melihat kanvas secara penuh (Full Preview)!'
+            },
+            {
+                id: 2,
+                level: 'Pemula',
+                duration: '7 Menit',
+                title: '2. Memahami Konsep Layer & Masking',
+                summary: 'Jantung dari kekuatan Photoshop: bekerja secara non-destruktif menggunakan tumpukan layer transparan dan Layer Mask.',
+                sections: [
+                    {
+                        heading: 'Analogi Plastik Transparan',
+                        body: 'Bayangkan Layer seperti lembaran plastik bening yang ditumpuk. Layer paling atas akan menutupi layer di bawahnya. Dengan memisahkan teks, objek, dan latar belakang ke layer berbeda, Anda bisa mengedit satu bagian tanpa merusak bagian lainnya.'
+                    },
+                    {
+                        heading: 'Layer Mask vs Eraser (Penghapus)',
+                        body: 'Hindari menghapus foto secara permanen dengan Eraser Tool! Gunakan <strong>Layer Mask</strong>. Di dalam Layer Mask, warna <strong>Hitam menyembunyikan</strong> gambar, dan warna <strong>Putih memunculkan kembali</strong> gambar. Ini disebut <em>Non-Destructive Editing</em>.'
+                    }
+                ],
+                proTip: 'Gunakan shortcut Ctrl + J (Win) atau Cmd + J (Mac) untuk menduplikasi layer aktif dengan cepat sebelum melakukan eksperimen edit.'
+            },
+            {
+                id: 3,
+                level: 'Menengah',
+                duration: '8 Menit',
+                title: '3. Teknik Seleksi Dasar & Lanjutan',
+                summary: 'Menguasai cara memisahkan objek dari latar belakang dengan rapi menggunakan Marquee, Lasso, hingga Object Selection.',
+                sections: [
+                    {
+                        heading: 'Kapan Menggunakan Tool Seleksi yang Tepat?',
+                        body: '• <strong>Marquee Tool (M):</strong> Untuk bentuk geometris simetris (kotak/lingkaran).<br>• <strong>Polygonal Lasso (L):</strong> Untuk objek bersudut tajam seperti gedung.<br>• <strong>Quick Selection / Object Selection (W):</strong> Menggunakan AI untuk mendeteksi tepi objek manusia atau produk secara otomatis.'
+                    },
+                    {
+                        heading: 'Menghaluskan Tepi Seleksi (Select & Mask)',
+                        body: 'Untuk objek rumit seperti rambut atau bulu hewan, klik tombol <strong>Select and Mask</strong> di Options Bar, lalu sapukan <em>Refine Edge Brush</em> di tepi rambut agar transisinya menyatu alami dengan latar baru.'
+                    }
+                ],
+                proTip: 'Tekan Ctrl + D (Win) / Cmd + D (Mac) untuk menghilangkan garis seleksi (Deselect) setelah selesai mengedit area tersebut.'
+            },
+            {
+                id: 4,
+                level: 'Menengah',
+                duration: '6 Menit',
+                title: '4. Color Correction & Adjustment Layers',
+                summary: 'Mengatur pencahayaan, kontras, dan nuansa warna foto layaknya fotografer profesional.',
+                sections: [
+                    {
+                        heading: 'Mengapa Memakai Adjustment Layers?',
+                        body: 'Alih-alih mengedit warna lewat menu <em>Image > Adjustments</em> (yang mengubah piksel asli secara permanen), gunakan ikon lingkaran setengah hitam-putih di bawah panel Layers. Efek warna akan berdiri sebagai layer terpisah yang bisa diubah kapan saja.'
+                    },
+                    {
+                        heading: '3 Adjustment Layer Terpenting',
+                        body: '1. <strong>Levels / Curves:</strong> Mengatur titik terang (Highlights), tengah (Midtones), dan gelap (Shadows).<br>2. <strong>Hue/Saturation:</strong> Mengubah rona warna dan tingkat kejenuhan warna.<br>3. <strong>Color Balance:</strong> Memberikan nuansa hangat (kuning/merah) atau dingin (biru/cyan).'
+                    }
+                ],
+                proTip: 'Gunakan Vibrance daripada Saturation jika ingin menaikkan warna pemandangan tanpa membuat warna kulit wajah terlihat terlalu oranye.'
+            },
+            {
+                id: 5,
+                level: 'Menengah',
+                duration: '7 Menit',
+                title: '5. Retouching & Manipulasi Foto Dasar',
+                summary: 'Menghilangkan objek pengganggu dan menyatukan pencahayaan dua foto berbeda agar tampak realistis.',
+                sections: [
+                    {
+                        heading: 'Spot Healing Brush & Content-Aware Fill',
+                        body: '<strong>Spot Healing Brush (J)</strong> sangat ampuh menghilangkan jerawat atau noda kecil hanya dengan sekali klik. Untuk menghapus objek besar seperti tiang listrik atau orang di latar belakang, seleksi objeknya lalu klik kanan > <strong>Content-Aware Fill</strong>.'
+                    },
+                    {
+                        heading: 'Kunci Manipulasi Realistis: Bayangan & Arah Cahaya',
+                        body: 'Saat menggabungkan dua foto, pastikan arah datangnya cahaya sama. Tambahkan layer baru di bawah objek dengan mode <strong>Multiply</strong>, lalu lukis bayangan lembut menggunakan Soft Round Brush berwarna gelap agar objek terlihat menapak.'
+                    }
+                ],
+                proTip: 'Selalu buat layer kosong baru saat melakukan retouching dengan Spot Healing Brush, dan centang opsi "Sample All Layers" di bar atas.'
+            }
+        ];
+
+        let activeModuleId = 1;
+
+        function initModules() {
+            renderModuleSidebar();
+            renderModuleDetail(activeModuleId);
+        }
+
+        function renderModuleSidebar() {
+            const sidebar = document.getElementById('module-sidebar');
+            sidebar.innerHTML = learningModules.map(mod => {
+                const isActive = mod.id === activeModuleId;
+                return `
+                    <button onclick="selectModule(${mod.id})" class="w-full text-left p-4 rounded-xl border transition-all ${isActive ? 'bg-ps-active border-ps-blue shadow-md' : 'bg-ps-panel border-ps-border hover:border-ps-muted'}">
+                        <div class="flex items-center justify-between text-[11px] mb-1.5">
+                            <span class="px-2 py-0.5 rounded font-medium ${mod.level === 'Pemula' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-ps-blue/15 text-ps-blue'}">${mod.level}</span>
+                            <span class="text-ps-muted flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${mod.duration}</span>
+                        </div>
+                        <div class="font-semibold text-sm ${isActive ? 'text-white' : 'text-ps-text'}">${mod.title}</div>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectModule(id) {
+            activeModuleId = id;
+            renderModuleSidebar();
+            renderModuleDetail(id);
+        }
+
+        function renderModuleDetail(id) {
+            const mod = learningModules.find(m => m.id === id);
+            if (!mod) return;
+
+            const card = document.getElementById('module-detail-card');
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="text-xs font-mono bg-ps-darkblue text-ps-blue border border-ps-blue/40 px-2.5 py-0.5 rounded">Modul ${mod.id} dari ${learningModules.length}</span>
+                    <span class="text-xs text-ps-muted">• Tingkat ${mod.level}</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">${mod.title}</h3>
+                <p class="text-sm text-ps-muted pb-5 border-b border-ps-border mb-6">${mod.summary}</p>
+
+                <div class="space-y-6 mb-6">
+                    ${mod.sections.map(sec => `
+                        <div>
+                            <h4 class="text-base font-semibold text-white mb-2 flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-ps-blue rounded-full"></span>
+                                ${sec.heading}
+                            </h4>
+                            <p class="text-sm text-ps-text leading-relaxed">${sec.body}</p>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Pro Tip Box -->
+                <div class="bg-ps-darkblue/50 border border-ps-blue/40 rounded-xl p-4 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-ps-blue/20 text-ps-blue flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-ps-blue mb-1">Pro Tip Photoshop</div>
+                        <p class="text-xs sm:text-sm text-white leading-relaxed">${mod.proTip}</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-ps-border flex justify-between items-center">
+                    <button onclick="switchTab('simulator')" class="text-xs text-ps-blue hover:underline flex items-center gap-1.5 font-medium">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i> Praktikkan di Simulator Workspace
+                    </button>
+                    ${mod.id < learningModules.length ? `
+                        <button onclick="selectModule(${mod.id + 1})" class="px-4 py-2 rounded-lg bg-ps-blue text-ps-darkblue font-semibold text-xs hover:brightness-110 transition flex items-center gap-1.5">
+                            <span>Modul Selanjutnya</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    ` : `
+                        <button onclick="switchTab('kuis')" class="px-4 py-2 rounded-lg bg-emerald-500 text-ps-darkblue font-semibold text-xs hover:brightness-110 transition flex items-center gap-1.5">
+                            <span>Mulai Kuis Evaluasi</span>
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                        </button>
+                    `}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // --- 4. DATA & LOGIC KAMUS SHORTCUT ---
+        const shortcutsData = [
+            { name: 'Move Tool', cat: 'Tools', win: 'V', mac: 'V', desc: 'Memindahkan layer atau objek seleksi' },
+            { name: 'Brush Tool', cat: 'Tools', win: 'B', mac: 'B', desc: 'Melukis dengan kuas warna foreground' },
+            { name: 'Marquee Selection', cat: 'Tools', win: 'M', mac: 'M', desc: 'Seleksi bentuk kotak atau lingkaran' },
+            { name: 'Lasso Tool', cat: 'Tools', win: 'L', mac: 'L', desc: 'Seleksi bebas mengikuti gerakan kursor' },
+            { name: 'Horizontal Type (Teks)', cat: 'Tools', win: 'T', mac: 'T', desc: 'Menambahkan tulisan ke kanvas' },
+            { name: 'Crop Tool', cat: 'Tools', win: 'C', mac: 'C', desc: 'Memotong atau mengatur ulang ukuran kanvas' },
+            { name: 'Eyedropper Tool', cat: 'Tools', win: 'I', mac: 'I', desc: 'Mengambil sampel warna dari gambar' },
+            { name: 'Eraser Tool', cat: 'Tools', win: 'E', mac: 'E', desc: 'Menghapus piksel pada layer aktif' },
+            { name: 'Zoom Tool', cat: 'Tools', win: 'Z', mac: 'Z', desc: 'Memperbesar atau memperkecil tampilan' },
+            { name: 'Duplikat Layer', cat: 'Layer', win: 'Ctrl + J', mac: 'Cmd + J', desc: 'Menggandakan layer aktif ke layer baru' },
+            { name: 'Buat Layer Baru', cat: 'Layer', win: 'Ctrl + Shift + N', mac: 'Cmd + Shift + N', desc: 'Membuat layer kosong baru dengan dialog' },
+            { name: 'Group Layers', cat: 'Layer', win: 'Ctrl + G', mac: 'Cmd + G', desc: 'Mengelompokkan beberapa layer ke dalam folder' },
+            { name: 'Merge Down', cat: 'Layer', win: 'Ctrl + E', mac: 'Cmd + E', desc: 'Menggabungkan layer aktif dengan layer di bawahnya' },
+            { name: 'Free Transform', cat: 'Selection', win: 'Ctrl + T', mac: 'Cmd + T', desc: 'Mengubah ukuran, memutar, dan memiringkan objek' },
+            { name: 'Deselect (Hapus Seleksi)', cat: 'Selection', win: 'Ctrl + D', mac: 'Cmd + D', desc: 'Menghilangkan garis seleksi aktif' },
+            { name: 'Select All', cat: 'Selection', win: 'Ctrl + A', mac: 'Cmd + A', desc: 'Menyeleksi seluruh area kanvas' },
+            { name: 'Invert Selection', cat: 'Selection', win: 'Ctrl + Shift + I', mac: 'Cmd + Shift + I', desc: 'Membalikkan area yang diseleksi' },
+            { name: 'Undo (Batalkan)', cat: 'File & View', win: 'Ctrl + Z', mac: 'Cmd + Z', desc: 'Membatalkan langkah perubahan terakhir' },
+            { name: 'Dokumen Baru', cat: 'File & View', win: 'Ctrl + N', mac: 'Cmd + N', desc: 'Membuka jendela pembuatan kanvas baru' },
+            { name: 'Save / Simpan PSD', cat: 'File & View', win: 'Ctrl + S', mac: 'Cmd + S', desc: 'Menyimpan progres proyek desain' },
+            { name: 'Fit on Screen', cat: 'File & View', win: 'Ctrl + 0', mac: 'Cmd + 0', desc: 'Menyesuaikan ukuran kanvas agar pas di layar' }
+        ];
+
+        let selectedShortcutCat = 'Semua';
+
+        function renderShortcuts() {
+            const query = document.getElementById('shortcut-search').value.toLowerCase();
+            const grid = document.getElementById('shortcuts-grid');
+
+            const filtered = shortcutsData.filter(item => {
+                const matchCat = selectedShortcutCat === 'Semua' || item.cat === selectedShortcutCat;
+                const keyStr = currentOS === 'win' ? item.win : item.mac;
+                const matchQuery = item.name.toLowerCase().includes(query) || 
+                                   item.desc.toLowerCase().includes(query) || 
+                                   keyStr.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-ps-muted text-sm">Tidak ditemukan shortcut yang cocok dengan pencarian Anda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const keys = (currentOS === 'win' ? item.win : item.mac).split(' + ');
+                return `
+                    <div class="bg-ps-panel border border-ps-border hover:border-ps-blue/50 rounded-xl p-4 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-white font-semibold text-sm">${item.name}</span>
+                                <span class="text-[10px] text-ps-muted bg-ps-bg px-2 py-0.5 rounded border border-ps-border">${item.cat}</span>
+                            </div>
+                            <p class="text-xs text-ps-muted mb-4">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${keys.map(k => `<kbd class="px-2.5 py-1 text-xs font-mono font-semibold bg-ps-bg text-ps-blue border border-ps-border rounded shadow-sm">${k}</kbd>`).join('<span class="text-ps-muted text-xs">+</span>')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setShortcutCategory(cat) {
+            selectedShortcutCat = cat;
+            document.querySelectorAll('.sc-cat-btn').forEach(btn => {
+                if (btn.textContent.includes(cat) || (cat === 'Tools' && btn.textContent === 'Tools Utama') || (cat === 'Layer' && btn.textContent === 'Manajemen Layer') || (cat === 'Selection' && btn.textContent === 'Seleksi & Transform') || (cat === 'File & View' && btn.textContent === 'File & Tampilan')) {
+                    btn.className = 'sc-cat-btn active px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-blue text-ps-darkblue';
+                } else {
+                    btn.className = 'sc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-ps-panel border border-ps-border text-ps-text hover:border-ps-blue';
+                }
+            });
+            renderShortcuts();
+        }
+
+        function filterShortcuts() {
+            renderShortcuts();
+        }
+
+        function setOS(os) {
+            currentOS = os;
+            document.getElementById('os-label').textContent = os === 'win' ? 'Windows (Ctrl)' : 'macOS (Cmd)';
+            
+            const winBtn = document.getElementById('sc-btn-win');
+            const macBtn = document.getElementById('sc-btn-mac');
+            if (os === 'win') {
+                winBtn.className = 'px-3 py-1.5 rounded bg-ps-blue text-ps-darkblue font-semibold transition';
+                macBtn.className = 'px-3 py-1.5 rounded text-ps-muted hover:text-white transition';
+            } else {
+                macBtn.className = 'px-3 py-1.5 rounded bg-ps-blue text-ps-darkblue font-semibold transition';
+                winBtn.className = 'px-3 py-1.5 rounded text-ps-muted hover:text-white transition';
+            }
+            renderShortcuts();
+        }
+
+        function toggleOS() {
+            setOS(currentOS === 'win' ? 'mac' : 'win');
+            showToast(`Mode sistem diubah ke ${currentOS === 'win' ? 'Windows' : 'macOS'}`);
+        }
+
+        // --- 5. DATA & LOGIC KUIS INTERAKTIF ---
+        const quizQuestions = [
+            {
+                q: 'Shortcut keyboard standar untuk mengaktifkan Move Tool di Adobe Photoshop adalah...',
+                options: ['M', 'V', 'B', 'T'],
+                answer: 1,
+                explanation: 'Tombol V adalah shortcut untuk Move Tool (karena tombol M sudah digunakan untuk Marquee Selection Tool).'
+            },
+            {
+                q: 'Mode warna dan resolusi manakah yang paling tepat jika Anda ingin mendesain poster cetak ukuran besar?',
+                options: ['RGB - 72 PPI', 'CMYK - 300 PPI', 'Grayscale - 72 PPI', 'RGB - 150 PPI'],
+                answer: 1,
+                explanation: 'CMYK adalah standar tinta mesin cetak, dan 300 PPI menjamin hasil cetakan tajam serta tidak pecah.'
+            },
+            {
+                q: 'Di dalam fitur Layer Mask, warna kuas apa yang berfungsi untuk menyembunyikan bagian gambar?',
+                options: ['Putih (White)', 'Biru (Blue)', 'Hitam (Black)', 'Merah (Red)'],
+                answer: 2,
+                explanation: 'Prinsip Layer Mask: "Black conceals, White reveals" (Hitam menyembunyikan, Putih memunculkan kembali).'
+            },
+            {
+                q: 'Shortcut untuk melakukan Free Transform (mengubah ukuran & memutar objek) adalah...',
+                options: ['Ctrl/Cmd + J', 'Ctrl/Cmd + D', 'Ctrl/Cmd + T', 'Ctrl/Cmd + E'],
+                answer: 2,
+                explanation: 'Ctrl + T (Windows) atau Cmd + T (Mac) memunculkan bounding box Free Transform di sekeliling objek.'
+            },
+            {
+                q: 'Tool manakah yang berfungsi untuk menyalin sampel warna dari area kanvas?',
+                options: ['Brush Tool (B)', 'Eyedropper Tool (I)', 'Lasso Tool (L)', 'Crop Tool (C)'],
+                answer: 1,
+                explanation: 'Eyedropper Tool (ikon pipet, shortcut I) mengambil nilai warna piksel yang diklik menjadi warna Foreground.'
+            },
+            {
+                q: 'Apa fungsi dari shortcut Ctrl + D (Windows) atau Cmd + D (Mac)?',
+                options: ['Menduplikasi layer', 'Menghapus file', 'Menghilangkan garis seleksi (Deselect)', 'Menggelapkan gambar'],
+                answer: 2,
+                explanation: 'Ctrl/Cmd + D berarti Deselect, digunakan untuk menonaktifkan garis seleksi yang sedang berjalan.'
+            },
+            {
+                q: 'Format file asli Adobe Photoshop yang menyimpan seluruh susunan layer dan efek agar bisa diedit kembali adalah...',
+                options: ['.JPG', '.PNG', '.PSD', '.GIF'],
+                answer: 2,
+                explanation: '.PSD (Photoshop Document) adalah format native Photoshop yang mempertahankan semua layer, mask, dan teks.'
+            },
+            {
+                q: 'Apa keunggulan menggunakan Adjustment Layer dibandingkan menu Image > Adjustments?',
+                options: ['Ukuran file menjadi 0 KB', 'Bersifat non-destruktif sehingga pengaturan warna bisa diubah kapan saja', 'Otomatis mencetak gambar', 'Menghapus background secara instan'],
+                answer: 1,
+                explanation: 'Adjustment Layer bekerja secara non-destruktif tanpa merusak piksel asli foto di bawahnya.'
+            },
+            {
+                q: 'Tool yang paling cepat digunakan untuk menghilangkan noda jerawat kecil hanya dengan sekali klik adalah...',
+                options: ['Spot Healing Brush Tool', 'Polygonal Lasso Tool', 'Gradient Tool', 'Pen Tool'],
+                answer: 0,
+                explanation: 'Spot Healing Brush Tool (J) secara otomatis mencocokkan tekstur kulit di sekitar noda yang diklik.'
+            },
+            {
+                q: 'Shortcut untuk menduplikasi layer yang sedang aktif ke layer baru dengan cepat adalah...',
+                options: ['Ctrl/Cmd + Z', 'Ctrl/Cmd + J', 'Ctrl/Cmd + A', 'Ctrl/Cmd + S'],
+                answer: 1,
+                explanation: 'Ctrl/Cmd + J (Layer Via Copy) langsung menggandakan layer aktif beserta isinya.'
+            }
+        ];
+
+        let currentQIndex = 0;
+        let quizScore = 0;
+        let hasAnsweredCurrent = false;
+
+        function initQuiz() {
+            currentQIndex = 0;
+            quizScore = 0;
+            hasAnsweredCurrent = false;
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            hasAnsweredCurrent = false;
+            const qData = quizQuestions[currentQIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `${currentQIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = `${currentQIndex + 1}. ${qData.q}`;
+            
+            const expBox = document.getElementById('quiz-explanation');
+            expBox.classList.add('hidden');
+            
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.querySelector('span').textContent = currentQIndex === quizQuestions.length - 1 ? 'Lihat Hasil Akhir' : 'Soal Berikutnya';
+
+            const optionsContainer = document.getElementById('quiz-options');
+            const letters = ['A', 'B', 'C', 'D'];
+            optionsContainer.innerHTML = qData.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="q-opt-${idx}" class="quiz-opt-btn w-full text-left p-3.5 rounded-lg bg-ps-bg border border-ps-border hover:border-ps-blue text-sm text-ps-text transition flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-md bg-ps-panel border border-ps-border flex items-center justify-center font-mono text-xs font-bold text-white shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            const qData = quizQuestions[currentQIndex];
+            const isCorrect = selectedIdx === qData.answer;
+            if (isCorrect) quizScore += 10;
+
+            // Highlight tombol jawaban
+            document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qData.answer) {
+                    btn.classList.remove('bg-ps-bg', 'border-ps-border');
+                    btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-white');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-ps-bg', 'border-ps-border');
+                    btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-white');
+                }
+            });
+
+            // Tampilkan pembahasan
+            const expBox = document.getElementById('quiz-explanation');
+            const expTitle = document.getElementById('explanation-title');
+            const expText = document.getElementById('explanation-text');
+
+            expBox.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/40', 'bg-rose-500/10', 'border-rose-500/40');
+            if (isCorrect) {
+                expBox.classList.add('bg-emerald-500/10', 'border-emerald-500/40');
+                expTitle.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> <span class="text-emerald-400">Jawaban Tepat!</span>`;
+            } else {
+                expBox.classList.add('bg-rose-500/10', 'border-rose-500/40');
+                expTitle.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i> <span class="text-rose-400">Kurang Tepat</span>`;
+            }
+            expText.textContent = qData.explanation;
+            lucide.createIcons();
+
+            document.getElementById('quiz-next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-body').classList.add('hidden');
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.classList.remove('hidden');
+
+            const correctCount = quizScore / 10;
+            document.getElementById('final-score').textContent = quizScore;
+            document.getElementById('final-correct').textContent = `${correctCount}/${quizQuestions.length}`;
+
+            const badgeIcon = document.getElementById('result-badge-icon');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+            const certSection = document.getElementById('certificate-section');
+
+            if (quizScore >= 80) {
+                badgeIcon.className = 'w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-ps-blue/20 text-ps-blue border border-ps-blue';
+                badgeIcon.innerHTML = `<i data-lucide="trophy" class="w-8 h-8"></i>`;
+                title.textContent = 'Selamat! Anda Lulus Evaluasi!';
+                subtitle.textContent = 'Pemahaman Anda tentang dasar-dasar Adobe Photoshop sangat baik. Anda berhak mendapatkan sertifikat kelulusan virtual di bawah ini.';
+                certSection.classList.remove('hidden');
+                document.getElementById('cert-score-badge').textContent = quizScore;
+                document.getElementById('cert-date').textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            } else {
+                badgeIcon.className = 'w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-amber-500/20 text-amber-400 border border-amber-500/50';
+                badgeIcon.innerHTML = `<i data-lucide="book-open" class="w-8 h-8"></i>`;
+                title.textContent = 'Terus Berlatih!';
+                subtitle.textContent = 'Skor minimal untuk mendapatkan sertifikat adalah 80. Silakan pelajari kembali Modul Materi & Kamus Shortcut lalu coba lagi.';
+                certSection.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function updateCertificateName(val) {
+            document.getElementById('cert-display-name').textContent = val.trim() || 'Desainer Kreatif';
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // --- 6. NAVIGASI TAB & NOTIFIKASI TOAST ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-ps-active', 'text-white', 'shadow-sm');
+                btn.classList.add('text-ps-muted');
+                const icon = btn.querySelector('i, svg');
+                if (icon) icon.classList.remove('text-ps-blue');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.add('bg-ps-active', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-ps-muted');
+            const activeIcon = activeBtn.querySelector('i, svg');
+            if (activeIcon) activeIcon.classList.add('text-ps-blue');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-ps-header border border-ps-blue/60 text-white text-xs px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2 transition-all duration-300';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-ps-blue"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        // --- BOOTSTRAP APLIKASI SAAT HALAMAN DIMUAT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initSimulator();
+            initModules();
+            renderShortcuts();
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
